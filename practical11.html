@@ -1,0 +1,192 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HTML5 APIs Demo</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        section {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            border-radius: 12px;
+            width: 80%;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        section:hover {
+            transform: scale(1.02);
+        }
+
+        h2 {
+            color: #5a4fcf;
+        }
+
+        /* Drag & Drop */
+        #dragBox, #dropBox {
+            width: 150px;
+            height: 150px;
+            border-radius: 10px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 20px;
+            font-weight: bold;
+        }
+
+        #dragBox {
+            background: linear-gradient(to right, #36d1dc, #5b86e5);
+            color: white;
+            cursor: grab;
+        }
+
+        #dropBox {
+            border: 2px dashed #555;
+            background-color: #f1f1f1;
+        }
+
+        #dropBox.hovered {
+            background-color: #dff9fb;
+            border-color: #130f40;
+        }
+
+        /* Buttons */
+        button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            background-color: #5a4fcf;
+            color: white;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #3f37a0;
+        }
+
+        /* Input */
+        input {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-right: 10px;
+        }
+
+        p {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <h1>✨ HTML5 APIs Demo</h1>
+
+    <!-- Drag and Drop -->
+    <section>
+        <h2>Drag & Drop API</h2>
+        <div id="dragBox" draggable="true">Drag me</div>
+        <div id="dropBox">Drop here</div>
+    </section>
+
+    <!-- Geolocation -->
+    <section>
+        <h2>Geolocation API</h2>
+        <button onclick="getLocation()">Get My Location</button>
+        <p id="locationOutput"></p>
+    </section>
+
+    <!-- Web Storage -->
+    <section>
+        <h2>Web Storage API (localStorage)</h2>
+        <input type="text" id="nameInput" placeholder="Enter your name">
+        <button onclick="saveName()">Save</button>
+        <button onclick="loadName()">Load</button>
+        <p id="storageOutput"></p>
+    </section>
+
+    <script>
+        // Drag & Drop API
+        const dragBox = document.getElementById("dragBox");
+        const dropBox = document.getElementById("dropBox");
+
+        dragBox.addEventListener("dragstart", function (e) {
+            e.dataTransfer.setData("text", e.target.id);
+        });
+
+        dropBox.addEventListener("dragover", function (e) {
+            e.preventDefault();
+            dropBox.classList.add("hovered");
+        });
+
+        dropBox.addEventListener("dragleave", function () {
+            dropBox.classList.remove("hovered");
+        });
+
+        dropBox.addEventListener("drop", function (e) {
+            e.preventDefault();
+            dropBox.classList.remove("hovered");
+
+            const data = e.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+
+            dropBox.appendChild(draggedElement);
+            draggedElement.textContent = "Dropped ✅";
+        });
+
+        // Geolocation API
+        function getLocation() {
+            const output = document.getElementById("locationOutput");
+
+            if (navigator.geolocation) {
+                output.innerHTML = "Fetching location...";
+
+                navigator.geolocation.getCurrentPosition(
+                    function (position) {
+                        output.innerHTML =
+                            "📍 Latitude: " + position.coords.latitude +
+                            "<br>📍 Longitude: " + position.coords.longitude;
+                    },
+                    function (error) {
+                        output.innerHTML = "Error: " + error.message;
+                    }
+                );
+            } else {
+                output.innerHTML = "Geolocation not supported.";
+            }
+        }
+
+        // Web Storage API
+        function saveName() {
+            const name = document.getElementById("nameInput").value;
+            localStorage.setItem("username", name);
+            alert("✅ Name saved!");
+        }
+
+        function loadName() {
+            const name = localStorage.getItem("username");
+            document.getElementById("storageOutput").textContent =
+                name ? "👤 Stored Name: " + name : "No name found.";
+        }
+    </script>
+
+</body>
+</html>
